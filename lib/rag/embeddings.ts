@@ -1,20 +1,29 @@
-import { BedrockRuntimeClient, InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
-
-const MODEL_ID = "amazon.titan-embed-text-v2:0";
 const DIMENSIONS = 1024;
 
-function getClient(): BedrockRuntimeClient {
-  return new BedrockRuntimeClient({
-    region: process.env.AWS_REGION ?? "us-east-1",
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-    },
-  });
+function requireEnv(name: string): string {
+  const v = process.env[name]?.trim();
+  if (!v) throw new Error(`Missing env ${name}`);
+  return v;
+}
+
+function endpointBase(): string {
+  return requireEnv("AZURE_OPENAI_ENDPOINT").replace(/\/+$/, "");
+}
+
+function apiKey(): string {
+  return requireEnv("AZURE_OPENAI_API_KEY");
+}
+
+function apiVersion(): string {
+  return process.env.AZURE_OPENAI_API_VERSION?.trim() || "2024-10-21";
+}
+
+function embedDeployment(): string {
+  return process.env.AZURE_DEPLOYMENT_EMBED?.trim() || "text-embedding-3-large";
 }
 
 /**
- * Titan Text Embeddings V2 — normalized vectors for cosine similarity in pgvector.
+ * Azure text-embedding-3-large @ 1024 dims — matches existing pgvector schema.
  */
 export async function embedText(text: string): Promise<number[]> {
   const trimmed = text.replace(/\s+/g, " ").trim().slice(0, 8000);
@@ -22,26 +31,33 @@ export async function embedText(text: string): Promise<number[]> {
     return Array.from({ length: DIMENSIONS }, () => 0);
   }
 
-  const client = getClient();
-  const command = new InvokeModelCommand({
-    modelId: MODEL_ID,
-    contentType: "application/json",
-    accept: "application/json",
-    body: new TextEncoder().encode(
-      JSON.stringify({
-        inputText: trimmed,
-        dimensions: DIMENSIONS,
-        normalize: true,
-      })
-    ),
+  const url =
+    `${endpointBase()}/openai/deployments/${encodeURIComponent(embedDeployment())}/embeddings` +
+    `?api-version=${encodeURIComponent(apiVersion())}`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "api-key": apiKey(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      input: trimmed,
+      dimensions: DIMENSIONS,
+    }),
   });
 
-  const response = await client.send(command);
-  const raw = new TextDecoder().decode(response.body);
-  const parsed = JSON.parse(raw) as { embedding?: number[] };
-  const emb = parsed.embedding;
+  if (!res.ok) {
+    const errText = await res.text().catch(() => "");
+    throw new Error(`Azure embeddings ${res.status}: ${errText.slice(0, 400)}`);
+  }
+
+  const parsed = (await res.json()) as {
+    data?: Array<{ embedding?: number[] }>;
+  };
+  const emb = parsed.data?.[0]?.embedding;
   if (!Array.isArray(emb) || emb.length !== DIMENSIONS) {
-    throw new Error("Unexpected embedding shape from Titan");
+    throw new Error("Unexpected embedding shape from Azure OpenAI");
   }
   return emb;
 }

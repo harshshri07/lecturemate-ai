@@ -2457,7 +2457,7 @@ export default function Home() {
         <footer className="border-t py-8 mt-16 shrink-0" style={{ borderColor: "var(--border)" }}>
           <div className="px-4 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style={{ color: "var(--muted-foreground)" }}>
             <p className="font-mono uppercase tracking-wider">Lecturemate AI <span className="mx-2 opacity-40">/</span> Cloudforce Hackathon 2026</p>
-            <p className="font-mono uppercase tracking-wider opacity-70">Powered by Claude Sonnet · Amazon Bedrock</p>
+            <p className="font-mono uppercase tracking-wider opacity-70">Powered by GPT-4.1 · Azure AI Foundry</p>
           </div>
         </footer>
 

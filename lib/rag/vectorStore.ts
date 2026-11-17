@@ -15,7 +15,7 @@ export function isRagConfigured(): boolean {
   return Boolean(getSupabase());
 }
 
-/** Bounded parallel Titan calls — faster than strict serial, avoids hammering Bedrock. */
+/** Bounded parallel embedding calls — faster than strict serial, avoids rate limits. */
 const EMBED_CONCURRENCY = 8;
 
 async function embedTextsWithConcurrency(texts: string[]): Promise<number[][]> {

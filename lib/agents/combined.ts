@@ -39,7 +39,7 @@ function dummyOutline(metadata: VideoMetadata, totalDuration: number, numSection
       title: `Section ${i + 1}`,
       startTime: i * step,
       endTime: Math.min((i + 1) * step, totalDuration),
-      summary: "AI summary unavailable. Check your AWS credentials or Bedrock model access.",
+      summary: "AI summary unavailable. Check your Azure OpenAI endpoint, key, or deployment names.",
       rawText: "",
     })),
   };

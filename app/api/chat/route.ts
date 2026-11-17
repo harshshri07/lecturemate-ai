@@ -1,6 +1,5 @@
 import { NextRequest } from "next/server";
-import { streamChat } from "@/lib/bedrock";
-import { Message } from "@aws-sdk/client-bedrock-runtime";
+import { streamChat, type ChatMessage } from "@/lib/bedrock";
 import { buildLecturemateSystemPrompt, runLecturemateChatGraph } from "@/lib/langgraph/lecturemateChatGraph";
 
 export const maxDuration = 60;
@@ -37,13 +36,12 @@ export async function POST(req: NextRequest) {
       systemPrompt = buildLecturemateSystemPrompt(context, skillLevel, "");
     }
 
-    // Convert to Bedrock Message format
-    const bedrockMessages: Message[] = messages.map((m) => ({
+    const chatMessages: ChatMessage[] = messages.map((m) => ({
       role: m.role,
-      content: [{ text: m.content }],
+      content: m.content,
     }));
 
-    const stream = await streamChat(systemPrompt, bedrockMessages);
+    const stream = await streamChat(systemPrompt, chatMessages);
 
     // Convert string stream to text/event-stream
     const encoder = new TextEncoder();

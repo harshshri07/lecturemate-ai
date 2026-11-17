@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Paste a YouTube URL. Four AI agents extract, structure, summarize, and index the entire video into a study workspace you can actually use.",
   openGraph: {
     title: "Lecturemate AI — Turn any lecture into your study kit",
-    description: "AI-powered study companion built on Amazon Bedrock",
+    description: "AI-powered study companion built on Azure AI Foundry",
   },
 };
 
