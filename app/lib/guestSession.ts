@@ -1,7 +1,7 @@
 /**
  * Session management:
  * - Chat history stored in sessionStorage (cleared when browser closes)
- * - Rate limiting: 1 URL per day for guests, 5 URLs per day for signed-in users
+ * - Rate limiting: 3 URLs per day for guests, 5 URLs per day for signed-in users
  */
 
 const GUEST_CHAT_KEY = "lecturemate_guest_chat";
@@ -76,12 +76,12 @@ export async function canGuestUseUrl(): Promise<{ allowed: boolean; remaining: n
     });
 
     if (!response.ok) {
-      return { allowed: true, remaining: 1, warning: false }; // Allow on error
+      return { allowed: true, remaining: 3, warning: false }; // Allow on error
     }
 
     const data = await response.json();
     const remaining = data.remaining;
-    const warning = remaining <= 0; // Warn when no URLs left
+    const warning = remaining <= 1; // Warn when 1 or fewer left
 
     return {
       allowed: data.allowed,
@@ -89,7 +89,7 @@ export async function canGuestUseUrl(): Promise<{ allowed: boolean; remaining: n
       warning,
     };
   } catch {
-    return { allowed: true, remaining: 1, warning: false }; // Allow on error
+    return { allowed: true, remaining: 3, warning: false }; // Allow on error
   }
 }
 
@@ -114,7 +114,7 @@ export async function incrementGuestUrlCount(): Promise<void> {
 export function canUseUrl(url: string, isSignedIn: boolean): { allowed: boolean; remaining: number; warning: boolean } {
   if (!isSignedIn) {
     // Should use canGuestUseUrl instead
-    return { allowed: true, remaining: 1, warning: false };
+    return { allowed: true, remaining: 3, warning: false };
   }
 
   const limit = 5;

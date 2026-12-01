@@ -33,8 +33,8 @@ export async function POST(request: NextRequest) {
         guestRateLimitStore.set(ip, entry);
       }
 
-      // Check if limit reached (1 URL per day for guests)
-      const limit = 1;
+      // Check if limit reached (3 URLs per day for guests)
+      const limit = 3;
       const remaining = Math.max(0, limit - entry.count);
       const allowed = entry.count < limit;
 
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         count: entry.count,
-        remaining: Math.max(0, 1 - entry.count),
+        remaining: Math.max(0, 3 - entry.count),
       });
     }
 

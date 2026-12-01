@@ -1215,11 +1215,11 @@ export default function Home() {
       const { canGuestUseUrl, incrementGuestUrlCount } = await import("@/app/lib/guestSession");
       const result = await canGuestUseUrl();
       if (!result.allowed) {
-        setError("You've reached your daily limit of 1 URL. Please try again tomorrow.");
+        setError("You've reached your daily limit of 3 URLs. Please try again tomorrow.");
         return;
       }
       if (result.warning) {
-        setUrlWarning("⚠️ Only 0 URLs remaining today!");
+        setUrlWarning(`⚠️ Only ${result.remaining} URL${result.remaining !== 1 ? "s" : ""} remaining today!`);
       } else {
         setUrlWarning(null);
       }
